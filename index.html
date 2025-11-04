@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة العمر المتطورة - AL_Hakamy Web</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #7E57C2;
+            --primary-light: #9575CD;
+            --secondary: #42A5F5;
+            --secondary-light: #64B5F6;
+            --accent: #5C6BC0;
+            --accent-light: #7986CB;
+            --dark: #121212;
+            --dark-light: #1e1e1e;
+            --darker: #0a0a0a;
+            --text: #ffffff;
+            --text-secondary: #b0b0b0;
+            --card-bg: rgba(30, 30, 30, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            font-family: 'Cairo', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        
+        h1, .bold {
+            font-weight: 800;
+        }
+        
+        strong, b {
+            font-weight: 600;
+        }
+        
+        p, input, label {
+            font-weight: 400;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a0a, #121212, #1a1a2e, #16213e);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* خلفية متحركة خفيفة */
+        .light-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            opacity: 0.4;
+        }
+        
+        .bg-gradient {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(
+                ellipse at center,
+                rgba(126, 87, 194, 0.15) 0%,
+                rgba(66, 165, 245, 0.1) 25%,
+                rgba(92, 107, 192, 0.1) 50%,
+                rgba(149, 117, 205, 0.1) 75%,
+                transparent 100%
+            );
+            animation: slowRotate 60s infinite linear;
+        }
+        
+        @keyframes slowRotate {
+            0% {
+                transform: translate(-25%, -25%) rotate(0deg);
+            }
+            100% {
+                transform: translate(-25%, -25%) rotate(360deg);
+            }
+        }
+        
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Header Styles */
+        header {
+            text-align: center;
+            padding: 40px 0 30px;
+            position: relative;
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .brand-icon {
+            font-size: 2.8rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .logo {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--primary), var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            letter-spacing: -0.5px;
+        }
+        
+        .tagline {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            font-weight: 400;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section, .results-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 
+                var(--shadow),
+                0 0 20px rgba(126, 87, 194, 0.3),
+                0 0 40px rgba(66, 165, 245, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .input-section:hover, .results-section:hover {
+            box-shadow: 
+                0 15px 35px rgba(0, 0, 0, 0.4),
+                0 0 25px rgba(126, 87, 194, 0.4),
+                0 0 50px rgba(66, 165, 245, 0.3);
+        }
+        
+        .input-section::before, .results-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--primary), var(--secondary), transparent);
+        }
+        
+        .section-title {
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            padding-bottom: 12px;
+            font-weight: 800;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border-radius: 3px;
+        }
+        
+        .section-title i {
+            color: var(--primary);
+            font-size: 1.4rem;
+        }
+        
+        /* Input Styles */
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 16px 18px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-weight: 400;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 
+                0 0 0 3px rgba(126, 87, 194, 0.25),
+                0 0 10px rgba(126, 87, 194, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .date-inputs-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .date-input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+        
+        .date-separator {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .format-hint {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            font-weight: 400;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 
+                0 7px 20px rgba(126, 87, 194, 0.3),
+                0 0 10px rgba(66, 165, 245, 0.2);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 10px 25px rgba(126, 87, 194, 0.5),
+                0 0 15px rgba(66, 165, 245, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(to right, var(--dark-light), var(--dark));
+            border: 1px solid var(--card-border);
+            color: var(--text);
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-description {
+            background: linear-gradient(to right, var(--accent), var(--primary));
+            margin-top: 10px;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        /* Results Styles */
+        .age-display {
+            font-size: 4.5rem;
+            font-weight: 800;
+            text-align: center;
+            margin: 25px 0;
+            background: linear-gradient(to right, var(--primary), var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            line-height: 1.1;
+            letter-spacing: -1px;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .result-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 5px 15px rgba(0, 0, 0, 0.1),
+                0 0 10px rgba(126, 87, 194, 0.1);
+        }
+        
+        .result-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+        }
+        
+        .result-box:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 
+                0 10px 20px rgba(0, 0, 0, 0.2),
+                0 0 15px rgba(126, 87, 194, 0.2);
+        }
+        
+        .result-value {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin: 10px 0;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .result-label {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .progress-container {
+            margin: 25px 0;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border-radius: 5px;
+            transition: width 0.8s ease;
+            position: relative;
+            box-shadow: 0 0 10px rgba(126, 87, 194, 0.5);
+        }
+        
+        .additional-info {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 
+                0 5px 15px rgba(0, 0, 0, 0.1),
+                0 0 10px rgba(66, 165, 245, 0.1);
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-weight: 400;
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .milestone {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 18px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid var(--accent);
+            box-shadow: 
+                0 5px 15px rgba(0, 0, 0, 0.1),
+                0 0 10px rgba(92, 107, 192, 0.1);
+        }
+        
+        .milestone i {
+            color: var(--accent);
+            font-size: 1.4rem;
+        }
+        
+        /* Description Popup */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .popup-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .popup-content {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 35px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 
+                var(--shadow),
+                0 0 30px rgba(126, 87, 194, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        
+        .popup-overlay.active .popup-content {
+            transform: scale(1);
+        }
+        
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .popup-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .popup-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .popup-close:hover {
+            color: var(--accent);
+        }
+        
+        .popup-body {
+            line-height: 1.7;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        
+        .popup-icon {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        /* Features Section */
+        .features-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 50px;
+        }
+        
+        .feature-card {
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 30px 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid var(--card-border);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                var(--shadow),
+                0 0 15px rgba(126, 87, 194, 0.2);
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 
+                0 15px 30px rgba(0, 0, 0, 0.3),
+                0 0 20px rgba(126, 87, 194, 0.3);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .feature-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            font-weight: 800;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .feature-desc {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.6;
+            font-weight: 400;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 70px;
+            padding: 30px 20px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            font-weight: 400;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .copyright {
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .developer {
+            color: var(--primary);
+            font-weight: 800;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+        
+        /* Utility Classes */
+        .hidden {
+            display: none;
+        }
+        
+        .error-message {
+            color: #ff6b6b;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2.2rem;
+            }
+            
+            .age-display {
+                font-size: 3.5rem;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-section, .results-section {
+                padding: 25px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                justify-content: center;
+            }
+            
+            .popup-content {
+                padding: 25px;
+            }
+            
+            .date-inputs-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .date-separator {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 1.8rem;
+            }
+            
+            .age-display {
+                font-size: 2.8rem;
+            }
+            
+            .result-value {
+                font-size: 1.8rem;
+            }
+            
+            .brand {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- خلفية متحركة خفيفة -->
+    <div class="light-bg">
+        <div class="bg-gradient"></div>
+    </div>
+    
+    <!-- Description Popup -->
+    <div class="popup-overlay" id="description-popup">
+        <div class="popup-content">
+            <div class="popup-header">
+                <h2 class="popup-title" id="popup-title">وصف العمر</h2>
+                <button class="popup-close" id="popup-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="popup-icon">
+                <i class="fas fa-user" id="popup-icon"></i>
+            </div>
+            <div class="popup-body" id="popup-body">
+                أدخل تاريخ ميلادك ثم انقر على زر "وصف شخصيتي" للحصول على وصف مفصل لعمرك.
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <header>
+            <div class="brand">
+                <i class="fas fa-calculator brand-icon"></i>
+                <div>
+                    <h1 class="logo">حاسبة العمر</h1>
+                    <p class="tagline">AL_Hakamy Web - أدق أداة لحساب العمر</p>
+                </div>
+            </div>
+            <p class="subtitle">اكتشف عمرك بالتفصيل مع ميزات إحصائية متقدمة وواجهة مستخدم جذابة</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="input-section">
+                <h2 class="section-title"><i class="fas fa-calculator"></i> أدخل تاريخ ميلادك</h2>
+                
+                <div class="input-group">
+                    <label for="birthdate"><i class="fas fa-calendar-alt"></i> تاريخ الميلاد</label>
+                    <div class="date-inputs-container">
+                        <div class="date-input-wrapper">
+                            <input type="number" id="year" min="1900" max="2023" placeholder="السنة">
+                        </div>
+                        <span class="date-separator">/</span>
+                        <div class="date-input-wrapper">
+                            <input type="number" id="month" min="1" max="12" placeholder="الشهر">
+                        </div>
+                        <span class="date-separator">/</span>
+                        <div class="date-input-wrapper">
+                            <input type="number" id="day" min="1" max="31" placeholder="اليوم">
+                        </div>
+                    </div>
+                    <div class="format-hint">أدخل السنة ثم الشهر ثم اليوم </div>
+                    <div class="error-message" id="birthdate-error">يرجى إدخال تاريخ ميلاد صحيح</div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="time"><i class="fas fa-clock"></i> وقت الميلاد (اختياري)</label>
+                    <input type="time" id="time">
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn" id="calculate-btn">
+                        <i class="fas fa-calculator"></i> احسب عمرك
+                    </button>
+                    <button class="btn btn-secondary" id="reset-btn">
+                        <i class="fas fa-redo"></i> إعادة تعيين
+                    </button>
+                </div>
+                
+                <button class="btn btn-description" id="description-btn">
+                    <i class="fas fa-user-edit"></i> وصف شخصيتي
+                </button>
+            </div>
+            
+            <div class="results-section">
+                <h2 class="section-title"><i class="fas fa-chart-line"></i> نتائج حساب العمر</h2>
+                
+                <div class="age-display" id="age-display">--</div>
+                
+                <div class="results-grid">
+                    <div class="result-box">
+                        <div class="result-label">السنوات</div>
+                        <div class="result-value" id="years">--</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="result-label">الأشهر</div>
+                        <div class="result-value" id="months">--</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="result-label">الأيام</div>
+                        <div class="result-value" id="days">--</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="result-label">الساعات</div>
+                        <div class="result-value" id="hours">--</div>
+                    </div>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>تقدمك في الحياة</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="additional-info">
+                    <h3 class="section-title"><i class="fas fa-info-circle"></i> معلومات إضافية</h3>
+                    <div class="info-item">
+                        <span>اليوم من الأسبوع</span>
+                        <span id="day-of-week">--</span>
+                    </div>
+                    <div class="info-item">
+                        <span>الأبراج</span>
+                        <span id="zodiac">--</span>
+                    </div>
+                    <div class="info-item">
+                        <span>الموسم</span>
+                        <span id="season">--</span>
+                    </div>
+                    <div class="info-item">
+                        <span>الأيام حتى عيد ميلادك القادم</span>
+                        <span id="days-to-birthday">--</span>
+                    </div>
+                </div>
+                
+                <div id="milestones" class="hidden">
+                    <h3 class="section-title"><i class="fas fa-trophy"></i> معالم هامة</h3>
+                    <div class="milestone">
+                        <i class="fas fa-award"></i>
+                        <span id="milestone-text">تهانينا! لقد وصلت إلى معلم هام في حياتك.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="features-section">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-birthday-cake"></i>
+                </div>
+                <h3 class="feature-title">حساب دقيق للعمر</h3>
+                <p class="feature-desc">احسب عمرك بدقة فائقة بالسنوات والأشهر والأيام والساعات والدقائق والثواني</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <h3 class="feature-title">إحصائيات متقدمة</h3>
+                <p class="feature-desc">احصل على تحليلات وإحصائيات مفصلة عن عمرك وتقدمك في الحياة مع رسوم بيانية</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h3 class="feature-title">واجهة سهلة الاستخدام</h3>
+                <p class="feature-desc">واجهة مستخدم بسيطة ومباشرة تتيح لك إدخال تاريخ ميلادك بسهولة وسرعة</p>
+            </div>
+        </div>
+        
+        <footer>
+            <p class="copyright">© 2023 حاسبة العمر المتطورة - جميع الحقوق محفوظة</p>
+            <p>تم التطوير والتحديث بواسطة <span class="developer">AL_Hakamy Web</span></p>
+            <div class="footer-links">
+                <a href="#"><i class="fas fa-shield-alt"></i> سياسة الخصوصية</a>
+                <a href="#"><i class="fas fa-file-contract"></i> شروط الاستخدام</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // أزرار التحكم
+            const calculateBtn = document.getElementById('calculate-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const descriptionBtn = document.getElementById('description-btn');
+            const popupClose = document.getElementById('popup-close');
+            const popupOverlay = document.getElementById('description-popup');
+            
+            // إضافة الأحداث
+            calculateBtn.addEventListener('click', calculateAge);
+            resetBtn.addEventListener('click', resetForm);
+            descriptionBtn.addEventListener('click', showDescription);
+            popupClose.addEventListener('click', closePopup);
+            popupOverlay.addEventListener('click', function(e) {
+                if (e.target === popupOverlay) {
+                    closePopup();
+                }
+            });
+            
+            // دالة لتحويل الحقول إلى تاريخ
+            function parseDate(yearId, monthId, dayId) {
+                const year = parseInt(document.getElementById(yearId).value);
+                const month = parseInt(document.getElementById(monthId).value);
+                const day = parseInt(document.getElementById(dayId).value);
+                
+                // التحقق من أن الحقول غير فارغة
+                if (isNaN(year) || isNaN(month) || isNaN(day)) {
+                    return null;
+                }
+                
+                // التحقق من صحة اليوم والشهر
+                if (day < 1 || day > 31 || month < 1 || month > 12 || year < 1900 || year > new Date().getFullYear()) {
+                    return null;
+                }
+                
+                // إنشاء تاريخ
+                const date = new Date(year, month - 1, day);
+                
+                // التحقق من صحة التاريخ
+                if (date.getDate() !== day || date.getMonth() !== month - 1 || date.getFullYear() !== year) {
+                    return null;
+                }
+                
+                return date;
+            }
+            
+            // حساب العمر
+            function calculateAge() {
+                // إخفاء رسائل الخطأ
+                document.getElementById('birthdate-error').style.display = 'none';
+                
+                const birthdate = parseDate('year', 'month', 'day');
+                if (!birthdate) {
+                    document.getElementById('birthdate-error').style.display = 'block';
+                    return;
+                }
+                
+                const timeInput = document.getElementById('time').value;
+                const today = new Date();
+                
+                if (timeInput) {
+                    const [hours, minutes] = timeInput.split(':');
+                    birthdate.setHours(parseInt(hours), parseInt(minutes));
+                }
+                
+                // حساب الفرق
+                const diff = today - birthdate;
+                
+                // حساب السنوات والأشهر والأيام
+                const years = Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000));
+                const months = Math.floor((diff % (365.25 * 24 * 60 * 60 * 1000)) / (30.44 * 24 * 60 * 60 * 1000));
+                const days = Math.floor((diff % (30.44 * 24 * 60 * 60 * 1000)) / (24 * 60 * 60 * 1000));
+                const hours = Math.floor((diff % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+                
+                // عرض النتائج
+                document.getElementById('age-display').textContent = `${years} سنة`;
+                document.getElementById('years').textContent = years;
+                document.getElementById('months').textContent = months;
+                document.getElementById('days').textContent = days;
+                document.getElementById('hours').textContent = hours;
+                
+                // حساب تقدم الحياة (افتراض متوسط عمر 80 سنة)
+                const lifeProgress = Math.min((years / 80) * 100, 100);
+                document.getElementById('progress-percent').textContent = `${lifeProgress.toFixed(1)}%`;
+                document.getElementById('progress-fill').style.width = `${lifeProgress}%`;
+                
+                // معلومات إضافية
+                document.getElementById('day-of-week').textContent = getDayOfWeek(birthdate);
+                document.getElementById('zodiac').textContent = getZodiac(birthdate);
+                document.getElementById('season').textContent = getSeason(birthdate);
+                document.getElementById('days-to-birthday').textContent = getDaysToNextBirthday(birthdate);
+                
+                // التحقق من المعالم الهامة
+                checkMilestones(years);
+                
+                // إضافة تأثيرات بصرية خفيفة
+                addVisualEffects();
+            }
+            
+            // عرض وصف العمر
+            function showDescription() {
+                const birthdate = parseDate('year', 'month', 'day');
+                
+                if (!birthdate) {
+                    document.getElementById('birthdate-error').style.display = 'block';
+                    return;
+                }
+                
+                const today = new Date();
+                const diff = today - birthdate;
+                const years = Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000));
+                
+                const description = generateAgeDescription(years);
+                
+                document.getElementById('popup-title').textContent = description.title;
+                document.getElementById('popup-body').innerHTML = description.body;
+                document.getElementById('popup-icon').className = description.icon;
+                
+                popupOverlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+            
+            // إغلاق النافذة المنبثقة
+            function closePopup() {
+                popupOverlay.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+            
+            // إنشاء وصف العمر
+            function generateAgeDescription(age) {
+                let title, body, icon;
+                
+                if (age < 1) {
+                    title = "المرحلة الأولى: الرضاعة";
+                    icon = "fas fa-baby";
+                    body = `
+                        <p>أنت في بداية رحلة الحياة، حيث كل يوم هو عالم جديد من الاكتشافات والتجارب. في هذه المرحلة المبكرة، تبدأ حواسك في التطور وتتعلم أساسيات التواصل مع العالم من حولك.</p>
+                        <p>هذه المرحلة تتميز بالنمو السريع والتطور المعرفي، حيث تتشكل المهارات الأساسية والروابط العاطفية الأولى التي ستؤثر على شخصيتك في المستقبل.</p>
+                        <p>نصيحة: استمتع بكل لحظة من هذه المرحلة الجميلة، فالأيام تمر سريعاً!</p>
+                    `;
+                } else if (age < 5) {
+                    title = "المرحلة الثانية: الطفولة المبكرة";
+                    icon = "fas fa-child";
+                    body = `
+                        <p>مرحلة الطفولة المبكرة، حيث تبدأ شخصيتك في التكون وتكتشف العالم من حولك. في هذه المرحلة، تبدأ في تطوير المهارات الحركية واللغوية بشكل ملحوظ.</p>
+                        <p>هذه الفترة هي أساس تكوين الشخصية، حيث تبدأ في اكتشاف الاستقلالية وتطوير الخيال والإبداع. اللعب هو وسيلتك الأساسية للتعلم والتواصل.</p>
+                        <p>نصيحة: شجع فضولك الطبيعي واستكشافك للعالم من حولك، فهذا سيساعد في بناء ثقتك بنفسك.</p>
+                    `;
+                } else if (age < 12) {
+                    title = "المرحلة الثالثة: الطفولة";
+                    icon = "fas fa-user-graduate";
+                    body = `
+                        <p>مرحلة النمو والتعلم، تبدأ في تكوين الصداقات وتطوير مهاراتك الأساسية. هذه الفترة تتميز بالتطور الاجتماعي والأكاديمي السريع.</p>
+                        <p>في هذه المرحلة، تبدأ في فهم القواعد الاجتماعية وتطوير الإحساس بالمسؤولية. المدرسة تصبح مركزاً مهماً لحياتك حيث تتعلم المهارات الأكاديمية والاجتماعية.</p>
+                        <p>نصيحة: استثمر في بناء صداقات قوية وتعلم مهارات جديدة، فهذا سيساعدك في المستقبل.</p>
+                    `;
+                } else if (age < 19) {
+                    title = "المرحلة الرابعة: المراهقة";
+                    icon = "fas fa-user-friends";
+                    body = `
+                        <p>مرحلة التغيرات والاستكشاف، تبحث عن هويتك وتخطط لمستقبلك. هذه الفترة تتميز بالتغيرات الجسدية والنفسية الكبيرة.</p>
+                        <p>في هذه المرحلة، تبدأ في تطوير استقلاليتك وتحديد قيمك وأهدافك الشخصية. العلاقات الاجتماعية تصبح أكثر تعقيداً وأهمية في حياتك.</p>
+                        <p>نصيحة: استمع لنصائح الكبار ولكن لا تنسَ أن تطور شخصيتك الفريدة وأحلامك الخاصة.</p>
+                    `;
+                } else if (age < 30) {
+                    title = "المرحلة الخامسة: الشباب";
+                    icon = "fas fa-user-tie";
+                    body = `
+                        <p>ذروة الطاقة والإمكانيات، تبني مستقبلك وتتخذ القرارات المصيرية. هذه الفترة تتميز بالاستقلالية والبحث عن الهوية المهنية والشخصية.</p>
+                        <p>في هذه المرحلة، تبدأ في بناء مسارك المهني وعلاقاتك العاطفية الجادة. هذه هي فترة التجارب والاستكشاف حيث تختبر مختلف جوانب الحياة.</p>
+                        <p>نصيحة: استثمر في تعليمك وتطوير مهاراتك، وكن منفتحاً على فرص جديدة ومختلفة.</p>
+                    `;
+                } else if (age < 45) {
+                    title = "المرحلة السادسة: النضج";
+                    icon = "fas fa-user-check";
+                    body = `
+                        <p>مرحلة الاستقرار والإنجاز، تطور مسارك المهني وتبني أسرة. هذه الفترة تتميز بالاستقرار العاطفي والمهني والمالي.</p>
+                        <p>في هذه المرحلة، تبدأ في جني ثمار جهودك السابقة وتطوير علاقات أعمق مع العائلة والأصدقاء. هذه هي فترة التأثير والإرشاد للآخرين.</p>
+                        <p>نصيحة: وازن بين مسؤوليات العمل والحياة الشخصية، واستمتع بثمار تعبك.</p>
+                    `;
+                } else if (age < 60) {
+                    title = "المرحلة السابعة: منتصف العمر";
+                    icon = "fas fa-user-cog";
+                    body = `
+                        <p>مرحلة الحكمة والخبرة، تستفيد من تجاربك وتوجه الآخرين. هذه الفترة تتميز بالتفكير العميق والتأمل في الحياة والإنجازات.</p>
+                        <p>في هذه المرحلة، تبدأ في إعادة تقييم أولوياتك وأهدافك. خبرتك الطويلة تمنحك منظوراً فريداً للحياة وتجعلك مصدر إلهام للآخرين.</p>
+                        <p>نصيحة: استمر في التعلم والتطور، وشارك خبراتك مع الأجيال الأصغر.</p>
+                    `;
+                } else if (age < 75) {
+                    title = "المرحلة الثامنة: التقاعد";
+                    icon = "fas fa-user-clock";
+                    body = `
+                        <p>مرحلة التقاعد والاستمتاع بثمار الحياة، تستمتع بوقتك مع العائلة والأحبة. هذه الفترة تتميز بالحرية والمرونة في الوقت.</p>
+                        <p>في هذه المرحلة، تبدأ في استكشاف اهتمامات جديدة ومختلفة لم يكن لديك وقت لها سابقاً. هذه هي فترة التأمل والامتنان للإنجازات والعلاقات.</p>
+                        <p>نصيحة: استمتع بكل لحظة، وابقَ نشطاً بدنياً وذهنياً للحفاظ على صحتك وسعادتك.</p>
+                    `;
+                } else {
+                    title = "المرحلة التاسعة: الشيخوخة";
+                    icon = "fas fa-user-wise";
+                    body = `
+                        <p>كنز من الحكمة والتجارب، مصدر إلهام للأجيال القادمة. هذه الفترة تتميز بالحكمة العميقة والتأمل في مسيرة الحياة.</p>
+                        <p>في هذه المرحلة، تصبح شاهداً على التغيرات الكبيرة في المجتمع والتكنولوجيا. خبرتك الطويلة تجعلك مصدراً قيماً للمعرفة والتوجيه.</p>
+                        <p>نصيحة: استمر في مشاركة قصصك وخبراتك، فكل تجربة تمثل درساً قيماً للأجيال القادمة.</p>
+                    `;
+                }
+                
+                return { title, body, icon };
+            }
+            
+            // إعادة تعيين النموذج
+            function resetForm() {
+                document.getElementById('year').value = '';
+                document.getElementById('month').value = '';
+                document.getElementById('day').value = '';
+                document.getElementById('time').value = '';
+                
+                document.getElementById('age-display').textContent = '--';
+                document.getElementById('years').textContent = '--';
+                document.getElementById('months').textContent = '--';
+                document.getElementById('days').textContent = '--';
+                document.getElementById('hours').textContent = '--';
+                
+                document.getElementById('progress-percent').textContent = '0%';
+                document.getElementById('progress-fill').style.width = '0%';
+                
+                document.getElementById('day-of-week').textContent = '--';
+                document.getElementById('zodiac').textContent = '--';
+                document.getElementById('season').textContent = '--';
+                document.getElementById('days-to-birthday').textContent = '--';
+                
+                document.getElementById('milestones').classList.add('hidden');
+                
+                // إخفاء رسائل الخطأ
+                document.getElementById('birthdate-error').style.display = 'none';
+                
+                // إغلاق النافذة المنبثقة
+                closePopup();
+            }
+            
+            // الحصول على اليوم من الأسبوع
+            function getDayOfWeek(date) {
+                const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+                return days[date.getDay()];
+            }
+            
+            // الحصول على البرج
+            function getZodiac(date) {
+                const day = date.getDate();
+                const month = date.getMonth() + 1;
+                
+                if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) return 'الحمل';
+                if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) return 'الثور';
+                if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) return 'الجوزاء';
+                if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) return 'السرطان';
+                if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) return 'الأسد';
+                if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) return 'العذراء';
+                if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) return 'الميزان';
+                if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) return 'العقرب';
+                if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) return 'القوس';
+                if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) return 'الجدي';
+                if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) return 'الدلو';
+                return 'الحوت';
+            }
+            
+            // الحصول على الموسم
+            function getSeason(date) {
+                const month = date.getMonth() + 1;
+                const day = date.getDate();
+                
+                if ((month === 12 && day >= 21) || month === 1 || month === 2 || (month === 3 && day < 20)) return 'الشتاء';
+                if ((month === 3 && day >= 20) || month === 4 || month === 5 || (month === 6 && day < 21)) return 'الربيع';
+                if ((month === 6 && day >= 21) || month === 7 || month === 8 || (month === 9 && day < 22)) return 'الصيف';
+                return 'الخريف';
+            }
+            
+            // الحصول على الأيام حتى عيد الميلاد القادم
+            function getDaysToNextBirthday(birthdate) {
+                const today = new Date();
+                const nextBirthday = new Date(today.getFullYear(), birthdate.getMonth(), birthdate.getDate());
+                
+                if (today > nextBirthday) {
+                    nextBirthday.setFullYear(nextBirthday.getFullYear() + 1);
+                }
+                
+                const diff = nextBirthday - today;
+                return Math.ceil(diff / (1000 * 60 * 60 * 24));
+            }
+            
+            // التحقق من المعالم الهامة
+            function checkMilestones(age) {
+                const milestones = document.getElementById('milestones');
+                const milestoneText = document.getElementById('milestone-text');
+                
+                if (age === 18) {
+                    milestoneText.textContent = 'مبروك! أنت الآن بالغ قانونيًا.';
+                    milestones.classList.remove('hidden');
+                } else if (age === 21) {
+                    milestoneText.textContent = 'تهانينا! لقد وصلت إلى سن الرشد في معظم البلدان.';
+                    milestones.classList.remove('hidden');
+                } else if (age === 30) {
+                    milestoneText.textContent = 'مرحبًا بالثلاثينات! عقد جديد من الإنجازات.';
+                    milestones.classList.remove('hidden');
+                } else if (age === 40) {
+                    milestoneText.textContent = 'الأربعينيات! عقد الحكمة والخبرة.';
+                    milestones.classList.remove('hidden');
+                } else if (age === 50) {
+                    milestoneText.textContent = 'نصف قرن! تهانينا على هذه الرحلة الرائعة.';
+                    milestones.classList.remove('hidden');
+                } else if (age === 60) {
+                    milestoneText.textContent = 'الستينات! وقت الاستمتاع بثمار الحياة.';
+                    milestones.classList.remove('hidden');
+                } else if (age === 70) {
+                    milestoneText.textContent = 'السبعينات! عمر من الذكريات والتجارب.';
+                    milestones.classList.remove('hidden');
+                } else if (age === 80) {
+                    milestoneText.textContent = 'ثمانون عامًا! إنجاز رائع يستحق الاحتفاء.';
+                    milestones.classList.remove('hidden');
+                } else {
+                    milestones.classList.add('hidden');
+                }
+            }
+            
+            // إضافة تأثيرات بصرية خفيفة
+            function addVisualEffects() {
+                const resultBoxes = document.querySelectorAll('.result-box');
+                resultBoxes.forEach(box => {
+                    box.style.transform = 'translateY(-5px)';
+                    setTimeout(() => {
+                        box.style.transform = 'translateY(0)';
+                    }, 300);
+                });
+            }
+            
+            // حساب العمر تلقائيًا إذا كان هناك تاريخ ميلاد محفوظ
+            const savedBirthdate = localStorage.getItem('birthdate');
+            if (savedBirthdate) {
+                const [year, month, day] = savedBirthdate.split('-');
+                document.getElementById('year').value = year;
+                document.getElementById('month').value = month;
+                document.getElementById('day').value = day;
+                calculateAge();
+            }
+            
+            // حفظ تاريخ الميلاد عند الحساب
+            calculateBtn.addEventListener('click', function() {
+                const year = document.getElementById('year').value;
+                const month = document.getElementById('month').value;
+                const day = document.getElementById('day').value;
+                
+                if (year && month && day) {
+                    localStorage.setItem('birthdate', `${year}-${month}-${day}`);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
